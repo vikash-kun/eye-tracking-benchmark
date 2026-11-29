@@ -81,6 +81,24 @@ simulated_tracker          5        300        13.01          0.22         12.74
 It also writes `comparison.csv` and `comparison.json` (one row per device) and `per_target.csv` and `per_target.json` (one row per device and target) into the `data/` folder. The JSON files record the screen setup that was used for the degree values.
 
 For each device, accuracy and precision are the mean of its per-target values, so every target counts equally. Data loss is the share of all samples that were lost.
+
+## Plots
+
+Make the plots for a folder of recordings:
+
+```
+python -m src.plots examples
+```
+
+This saves three images to `data/plots/` (give a second argument to save them somewhere else): a bar chart comparing the devices, and one scatter plot per device showing where the gaze landed around each target.
+
+![Accuracy, precision and data loss per device](docs/device_comparison.png)
+
+![Simulated tracker gaze samples](docs/gaze_simulated_tracker.png)
+
+![Simulated webcam gaze samples](docs/gaze_simulated_webcam.png)
+
+These plots come from the simulated example recordings, not from real devices.
 ## Metrics
 
 - Accuracy: the mean distance between the valid gaze samples and the target. Lower is better.

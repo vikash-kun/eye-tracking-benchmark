@@ -42,6 +42,30 @@ Run the tests:
 python -m pytest
 
 ```
+## Command line
+
+All features are available from one command, run from the project root:
+
+```
+python -m src <command>
+```
+
+| Command | What it does |
+|---|---|
+| `run` | Run the benchmark on simulated gaze data (`--samples`, `--noise`, `--loss-rate`, `--seed`) |
+| `simulate` | Write the example recordings into `examples/` |
+| `summarize FILE` | Summarize one gaze recording |
+| `report [FOLDER]` | Compare every recording in a folder and export the tables (`--out-dir`) |
+| `plots [FOLDER]` | Draw the comparison and gaze plots (`--out-dir`) |
+
+`run`, `summarize`, `report` and `plots` also accept the screen setup used to convert pixels to degrees: `--screen-width-px`, `--screen-width-cm` and `--viewing-distance-cm`. For example:
+
+```
+python -m src summarize examples/simulated_webcam.csv --viewing-distance-cm 70
+```
+
+Add `--help` to any command to see all of its options.
+
 ## Using recorded gaze data
 
 The benchmark can summarize gaze data recorded from a real device. Save the recording as a CSV file with one row per gaze sample and these columns:

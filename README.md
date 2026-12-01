@@ -125,6 +125,24 @@ This saves three images to `data/plots/` (give a second argument to save them so
 
 These plots come from the simulated example recordings, not from real devices.
 
+## Validating devices
+
+`validate` checks every device in a folder against pass/fail limits, so it can be used as a pre-study validation step:
+
+```
+python -m src validate examples
+```
+
+A device passes when its accuracy, precision and data loss are all at or below the limits. The defaults are 1.0 degree for accuracy, 1.0 degree for precision and 10% data loss. They are only a starting point, so set limits that fit your study:
+
+```
+python -m src validate examples --max-accuracy-deg 0.5 --max-precision-deg 0.5 --max-data-loss 0.05
+```
+
+The command prints a verdict for each device and writes `validation.csv` and `validation.json` to `data/`. The JSON file also records the limits and the screen setup that were used. The exit code is 0 when every device passes and 1 when a device fails (or when there is an error), so scripts can react to the result.
+
+A metric with no value, because every sample was lost, counts as a failure.
+
 ## Metrics
 
 - Accuracy: the mean distance between the valid gaze samples and the target. Lower is better.

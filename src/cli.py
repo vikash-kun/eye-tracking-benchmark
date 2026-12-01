@@ -9,6 +9,7 @@ Commands:
     summarize  summarize one gaze recording (CSV file)
     report     compare every recording in a folder and export the tables
     plots      draw the comparison and gaze plots for a folder
+    validate   check every device in a folder against pass/fail limits
 """
 
 import argparse
@@ -16,6 +17,7 @@ import sys
 from pathlib import Path
 
 from src.angle import DEFAULT_SETUP, ScreenSetup
+from src.thresholds import DEFAULT_THRESHOLDS, Thresholds
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -81,6 +83,27 @@ def plots_command(args):
 
     for path in make_plots(args.folder, args.out_dir, make_setup(args)):
         print(f"Wrote {path}")
+
+
+def validate_command(args):
+    from src.validate import format_verdicts, run_validation
+
+    thresholds = Thresholds(
+        max_accuracy_deg=args.max_accuracy_deg,
+        max_precision_deg=args.max_precision_deg,
+        max_data_loss=args.max_data_loss
+    )
+
+    verdicts = run_validation(
+        args.folder, args.out_dir, thresholds, make_setup(args)
+    )
+
+    print(format_verdicts(verdicts))
+    print()
+    print(f"Results written to {args.out_dir}")
+
+    # a failed validation is a non-zero exit code, so scripts can react to it
+    return 0 if all(verdict["passed"] for verdict in verdicts) else 1
 
 
 def build_parser():
@@ -156,6 +179,31 @@ def build_parser():
                        help="where to save the images (default: data/plots)")
     plots.set_defaults(handler=plots_command)
 
+    validate = commands.add_parser(
+        "validate", parents=[screen],
+        help="check every device in a folder against pass/fail limits"
+    )
+    validate.add_argument("folder", nargs="?", default=str(EXAMPLES_DIR),
+                          help="folder of recordings (default: examples)")
+    validate.add_argument("--out-dir", default=str(DATA_DIR),
+                          help="where to write the verdicts (default: data)")
+    validate.add_argument(
+        "--max-accuracy-deg", type=float,
+        default=DEFAULT_THRESHOLDS.max_accuracy_deg,
+        help="accuracy limit in degrees (default: %(default)s)"
+    )
+    validate.add_argument(
+        "--max-precision-deg", type=float,
+        default=DEFAULT_THRESHOLDS.max_precision_deg,
+        help="precision limit in degrees (default: %(default)s)"
+    )
+    validate.add_argument(
+        "--max-data-loss", type=float,
+        default=DEFAULT_THRESHOLDS.max_data_loss,
+        help="data loss limit as a fraction, 0 to 1 (default: %(default)s)"
+    )
+    validate.set_defaults(handler=validate_command)
+
     return parser
 
 
@@ -165,12 +213,11 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
 
     try:
-        args.handler(args)
+        # a command returns an exit code, or None for success
+        return args.handler(args) or 0
     except (ValueError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-
-    return 0
 
 
 if __name__ == "__main__":

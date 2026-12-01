@@ -57,6 +57,7 @@ python -m src <command>
 | `summarize FILE` | Summarize one gaze recording |
 | `report [FOLDER]` | Compare every recording in a folder and export the tables (`--out-dir`) |
 | `plots [FOLDER]` | Draw the comparison and gaze plots (`--out-dir`) |
+| `validate [FOLDER]` | Check each device against pass/fail limits (`--max-accuracy-deg`, `--max-precision-deg`, `--max-data-loss`, `--out-dir`) |
 
 `run`, `summarize`, `report` and `plots` also accept the screen setup used to convert pixels to degrees: `--screen-width-px`, `--screen-width-cm` and `--viewing-distance-cm`. For example:
 
@@ -123,6 +124,7 @@ This saves three images to `data/plots/` (give a second argument to save them so
 ![Simulated webcam gaze samples](docs/gaze_simulated_webcam.png)
 
 These plots come from the simulated example recordings, not from real devices.
+
 ## Metrics
 
 - Accuracy: the mean distance between the valid gaze samples and the target. Lower is better.

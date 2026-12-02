@@ -58,10 +58,10 @@ python -m src <command>
 | `report [FOLDER]` | Compare every recording in a folder and export the tables (`--out-dir`) |
 | `plots [FOLDER]` | Draw the comparison and gaze plots (`--out-dir`) |
 | `validate [FOLDER]` | Check each device against pass/fail limits (`--max-accuracy-deg`, `--max-precision-deg`, `--max-data-loss`, `--out-dir`) |
-
-`run`, `summarize`, `report` and `plots` also accept the screen setup used to convert pixels to degrees: `--screen-width-px`, `--screen-width-cm` and `--viewing-distance-cm`. For example:
 | `study [FOLDER]` | Write one study result file (`study_result.json`) with the verdict for every device (`--out-dir`, plus the validate limits) |
 | `convert LOG CSV` | Turn a JSON gaze log into a CSV recording |
+
+`run`, `summarize`, `report`, `plots`, `validate` and `study` also accept the screen setup used to convert pixels to degrees: `--screen-width-px`, `--screen-width-cm` and `--viewing-distance-cm`. For example:
 
 ```
 python -m src summarize examples/simulated_webcam.csv --viewing-distance-cm 70

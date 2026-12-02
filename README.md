@@ -145,6 +145,16 @@ The command prints a verdict for each device and writes `validation.csv` and `va
 
 A metric with no value, because every sample was lost, counts as a failure.
 
+## RUXAILAB integration
+
+`study` writes a single JSON file with the verdict for every device and the numbers behind it, and `convert` turns a JSON gaze log from a web study into a recording the benchmark can read:
+
+```
+python -m src convert log.json recordings/my_webcam.csv
+python -m src study recordings
+```
+
+The file formats, and the two ways to use them (a pre-study validation step and a study type), are described in [docs/RUXAILAB.md](docs/RUXAILAB.md).
 ## Metrics
 
 - Accuracy: the mean distance between the valid gaze samples and the target. Lower is better.

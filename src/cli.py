@@ -10,6 +10,8 @@ Commands:
     report     compare every recording in a folder and export the tables
     plots      draw the comparison and gaze plots for a folder
     validate   check every device in a folder against pass/fail limits
+    study      write one study result file (JSON) for RUXAILAB
+    convert    turn a JSON gaze log into a CSV recording
 """
 
 import argparse
@@ -85,17 +87,21 @@ def plots_command(args):
         print(f"Wrote {path}")
 
 
-def validate_command(args):
-    from src.validate import format_verdicts, run_validation
+def make_thresholds(args):
+    """Build the pass/fail limits from the command line options."""
 
-    thresholds = Thresholds(
+    return Thresholds(
         max_accuracy_deg=args.max_accuracy_deg,
         max_precision_deg=args.max_precision_deg,
         max_data_loss=args.max_data_loss
     )
 
+
+def validate_command(args):
+    from src.validate import format_verdicts, run_validation
+
     verdicts = run_validation(
-        args.folder, args.out_dir, thresholds, make_setup(args)
+        args.folder, args.out_dir, make_thresholds(args), make_setup(args)
     )
 
     print(format_verdicts(verdicts))
@@ -104,6 +110,29 @@ def validate_command(args):
 
     # a failed validation is a non-zero exit code, so scripts can react to it
     return 0 if all(verdict["passed"] for verdict in verdicts) else 1
+
+
+def study_command(args):
+    from src.study import run_study
+
+    result = run_study(
+        args.folder, args.out_dir, make_thresholds(args), make_setup(args)
+    )
+
+    for device in result["devices"]:
+        print(f"{device['device']}: {'PASS' if device['passed'] else 'FAIL'}")
+
+    print()
+    print(f"All devices passed: {result['all_passed']}")
+    print(f"Study result written to {args.out_dir}")
+
+    return 0 if result["all_passed"] else 1
+
+
+def convert_command(args):
+    from src.convert import convert_log_file
+
+    print(f"Wrote {convert_log_file(args.log, args.csv)}")
 
 
 def build_parser():
@@ -130,6 +159,24 @@ def build_parser():
         default=DEFAULT_SETUP.viewing_distance_cm,
         help="distance from the eyes to the screen in centimeters "
              "(default: %(default)s)"
+    )
+
+    # pass/fail limits shared by validate and study
+    limits = argparse.ArgumentParser(add_help=False)
+    limits.add_argument(
+        "--max-accuracy-deg", type=float,
+        default=DEFAULT_THRESHOLDS.max_accuracy_deg,
+        help="accuracy limit in degrees (default: %(default)s)"
+    )
+    limits.add_argument(
+        "--max-precision-deg", type=float,
+        default=DEFAULT_THRESHOLDS.max_precision_deg,
+        help="precision limit in degrees (default: %(default)s)"
+    )
+    limits.add_argument(
+        "--max-data-loss", type=float,
+        default=DEFAULT_THRESHOLDS.max_data_loss,
+        help="data loss limit as a fraction, 0 to 1 (default: %(default)s)"
     )
 
     run = commands.add_parser(
@@ -180,29 +227,32 @@ def build_parser():
     plots.set_defaults(handler=plots_command)
 
     validate = commands.add_parser(
-        "validate", parents=[screen],
+        "validate", parents=[screen, limits],
         help="check every device in a folder against pass/fail limits"
     )
     validate.add_argument("folder", nargs="?", default=str(EXAMPLES_DIR),
                           help="folder of recordings (default: examples)")
     validate.add_argument("--out-dir", default=str(DATA_DIR),
                           help="where to write the verdicts (default: data)")
-    validate.add_argument(
-        "--max-accuracy-deg", type=float,
-        default=DEFAULT_THRESHOLDS.max_accuracy_deg,
-        help="accuracy limit in degrees (default: %(default)s)"
-    )
-    validate.add_argument(
-        "--max-precision-deg", type=float,
-        default=DEFAULT_THRESHOLDS.max_precision_deg,
-        help="precision limit in degrees (default: %(default)s)"
-    )
-    validate.add_argument(
-        "--max-data-loss", type=float,
-        default=DEFAULT_THRESHOLDS.max_data_loss,
-        help="data loss limit as a fraction, 0 to 1 (default: %(default)s)"
-    )
     validate.set_defaults(handler=validate_command)
+
+    study = commands.add_parser(
+        "study", parents=[screen, limits],
+        help="write one study result file (JSON) for RUXAILAB"
+    )
+    study.add_argument("folder", nargs="?", default=str(EXAMPLES_DIR),
+                       help="folder of recordings (default: examples)")
+    study.add_argument("--out-dir", default=str(DATA_DIR),
+                       help="where to write study_result.json "
+                            "(default: data)")
+    study.set_defaults(handler=study_command)
+
+    convert = commands.add_parser(
+        "convert", help="turn a JSON gaze log into a CSV recording"
+    )
+    convert.add_argument("log", help="path to the JSON gaze log")
+    convert.add_argument("csv", help="where to write the CSV recording")
+    convert.set_defaults(handler=convert_command)
 
     return parser
 

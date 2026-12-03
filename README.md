@@ -60,6 +60,7 @@ python -m src <command>
 | `validate [FOLDER]` | Check each device against pass/fail limits (`--max-accuracy-deg`, `--max-precision-deg`, `--max-data-loss`, `--out-dir`) |
 | `study [FOLDER]` | Write one study result file (`study_result.json`) with the verdict for every device (`--out-dir`, plus the validate limits) |
 | `convert LOG CSV` | Turn a JSON gaze log into a CSV recording |
+| `record CSV` | Record a session with the mouse pointer as stand-in gaze (`--duration-ms`, `--settle-ms`, `--rate-hz`) |
 
 `run`, `summarize`, `report`, `plots`, `validate` and `study` also accept the screen setup used to convert pixels to degrees: `--screen-width-px`, `--screen-width-cm` and `--viewing-distance-cm`. For example:
 

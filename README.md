@@ -156,6 +156,23 @@ python -m src study recordings
 ```
 
 The file formats, and the two ways to use them (a pre-study validation step and a study type), are described in [docs/RUXAILAB.md](docs/RUXAILAB.md).
+
+## Recording with the mouse
+
+You can try the whole pipeline without an eye tracker. `record` shows the targets and uses the mouse pointer as stand-in gaze:
+
+```
+python -m src record data/my_mouse.csv
+```
+
+A window opens. Click to start, then keep the mouse pointer on each red dot until the next one appears. The first 500 milliseconds of each target are skipped, so the movement towards the dot is not counted, and any time the pointer is outside the window counts as lost data. The recording is saved as a CSV file and summarized right away. It can be used like any other recording, for example in a folder for `report` or `validate`.
+
+Options: `--duration-ms` (time per target, default 2500), `--settle-ms` (time skipped at the start of each target, default 500) and `--rate-hz` (samples per second, default 30). The screen options are used for the summary in degrees.
+
+Pixel positions are measured in the units tkinter uses. If Windows display scaling is above 100%, find the screen width in those units with `python -c "import tkinter; print(tkinter.Tk().winfo_screenwidth())"` and pass it as `--screen-width-px`.
+
+The mouse is a stand-in for a real tracker, so the results show how steady your hand is, not how good a tracker is.
+
 ## Metrics
 
 - Accuracy: the mean distance between the valid gaze samples and the target. Lower is better.

@@ -12,6 +12,7 @@ Commands:
     validate   check every device in a folder against pass/fail limits
     study      write one study result file (JSON) for RUXAILAB
     convert    turn a JSON gaze log into a CSV recording
+    record     record a session with the mouse pointer as stand-in gaze
 """
 
 import argparse
@@ -135,6 +136,24 @@ def convert_command(args):
     print(f"Wrote {convert_log_file(args.log, args.csv)}")
 
 
+def record_command(args):
+    from src.loader import summarize_csv
+    from src.record import record_session
+    from src.run_benchmark import format_result
+
+    path = record_session(
+        args.csv,
+        duration_ms=args.duration_ms,
+        settle_ms=args.settle_ms,
+        rate_hz=args.rate_hz
+    )
+
+    print(f"Wrote {path}")
+
+    for result in summarize_csv(path, make_setup(args)):
+        print(format_result(result))
+
+
 def build_parser():
     """Build the argument parser with all commands."""
 
@@ -253,7 +272,20 @@ def build_parser():
     convert.add_argument("log", help="path to the JSON gaze log")
     convert.add_argument("csv", help="where to write the CSV recording")
     convert.set_defaults(handler=convert_command)
-
+    record = commands.add_parser(
+        "record", parents=[screen],
+        help="record a session with the mouse pointer as stand-in gaze"
+    )
+    record.add_argument("csv", help="where to save the recording")
+    record.add_argument("--duration-ms", type=int, default=2500,
+                        help="time each target is shown (default: %(default)s)")
+    record.add_argument("--settle-ms", type=int, default=500,
+                        help="time skipped at the start of each target "
+                             "(default: %(default)s)")
+    record.add_argument("--rate-hz", type=int, default=30,
+                        help="samples per second (default: %(default)s)")
+    record.set_defaults(handler=record_command)
+   
     return parser
 
 

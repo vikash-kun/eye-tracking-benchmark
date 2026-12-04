@@ -50,8 +50,11 @@ def show_target(canvas, x, y):
     )
 
 
-def save_trial_data(trials):
-    with open("data/target_trials.csv", "w", newline="") as file:
+def save_trial_data(trials, path=DATA_DIR / "target_trials.csv"):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(path, "w", newline="") as file:
         writer = csv.DictWriter(
             file,
             fieldnames=[
@@ -64,6 +67,8 @@ def save_trial_data(trials):
 
         writer.writeheader()
         writer.writerows(trials)
+
+    return path
 
 
 def run_benchmark(window, canvas, targets, current_index, trials):

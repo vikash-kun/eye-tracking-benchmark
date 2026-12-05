@@ -13,6 +13,7 @@ Commands:
     study      write one study result file (JSON) for RUXAILAB
     convert    turn a JSON gaze log into a CSV recording
     record     record a session with the mouse pointer as stand-in gaze
+    webcam-check  check that the webcam can track the face and irises
 """
 
 import argparse
@@ -154,6 +155,22 @@ def record_command(args):
         print(format_result(result))
 
 
+def webcam_check_command(args):
+    from src.webcam import check_webcam, format_check
+
+    stats = check_webcam(
+        seconds=args.seconds,
+        camera_index=args.camera,
+        preview=not args.no_preview,
+        model_path=args.model
+    )
+
+    print(format_check(stats))
+
+    # not finding a face at all means the webcam cannot be used yet
+    return 0 if stats["detected"] > 0 else 1
+
+
 def build_parser():
     """Build the argument parser with all commands."""
 
@@ -285,7 +302,25 @@ def build_parser():
     record.add_argument("--rate-hz", type=int, default=30,
                         help="samples per second (default: %(default)s)")
     record.set_defaults(handler=record_command)
-   
+
+    webcam_check = commands.add_parser(
+        "webcam-check",
+        help="check that the webcam can track the face and irises"
+    )
+    webcam_check.add_argument("--seconds", type=float, default=5,
+                              help="how long to check (default: %(default)s)")
+    webcam_check.add_argument("--camera", type=int, default=0,
+                              help="camera number (default: %(default)s)")
+    webcam_check.add_argument("--no-preview", action="store_true",
+                              help="do not show the camera window")
+    webcam_check.add_argument(
+        "--model",
+        default=str(PROJECT_ROOT / "models" / "face_landmarker.task"),
+        help="face landmark model file, downloaded once if missing "
+             "(default: %(default)s)"
+    )
+    webcam_check.set_defaults(handler=webcam_check_command)
+    
     return parser
 
 

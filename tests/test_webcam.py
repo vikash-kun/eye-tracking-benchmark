@@ -9,6 +9,7 @@ from src.gaze_features import FEATURE_NAMES, N_LANDMARKS
 from src.webcam import (
     MODEL_URL,
     check_webcam,
+    describe_import_error,
     ensure_model,
     format_check,
     run_check,
@@ -209,3 +210,43 @@ def test_check_webcam_without_mediapipe_says_how_to_install_it(monkeypatch):
 
     with pytest.raises(OSError, match="requirements-webcam.txt"):
         check_webcam()
+
+
+
+
+def test_a_package_that_is_not_installed_gets_the_install_hint():
+    error = ModuleNotFoundError("No module named 'mediapipe'", name="mediapipe")
+
+    assert "requirements-webcam.txt" in describe_import_error(error)
+    assert "could not be loaded" not in describe_import_error(error)
+
+
+def test_a_blocked_file_shows_the_real_error():
+    error = ImportError(
+        "DLL load failed while importing cv2: "
+        "An Application Control policy has blocked this file."
+    )
+
+    message = describe_import_error(error)
+
+    assert "An Application Control policy has blocked this file" in message
+    assert "could not be loaded" in message
+    assert "requirements-webcam.txt" in message
+    assert "not installed" not in message
+
+
+def test_check_webcam_reports_a_package_that_fails_to_load(monkeypatch):
+    import builtins
+
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name in ("cv2", "mediapipe"):
+            raise ImportError("DLL load failed: blocked by Application Control")
+
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+
+    with pytest.raises(OSError, match="blocked by Application Control"):
+        check_webcam()        

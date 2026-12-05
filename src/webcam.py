@@ -31,6 +31,26 @@ INSTALL_HINT = (
 )
 
 
+def describe_import_error(error):
+    """
+    Explain why OpenCV or MediaPipe could not be imported.
+
+    A package that is not installed gets the install hint. Anything else,
+    for example a file that Windows blocked, gets the real error message.
+    """
+
+    if isinstance(error, ModuleNotFoundError) and error.name in (
+        "cv2", "mediapipe"
+    ):
+        return INSTALL_HINT
+
+    return (
+        f"OpenCV or MediaPipe is installed but could not be loaded ({error}). "
+        "If Windows says that it blocked a file, install the older versions "
+        "listed in requirements-webcam.txt"
+    )
+
+
 def ensure_model(path=DEFAULT_MODEL_PATH, downloader=urllib.request.urlretrieve):
     """
     Make sure the face landmark model file exists, downloading it once.
@@ -165,8 +185,8 @@ def check_webcam(seconds=5, camera_index=0, preview=True,
     try:
         import cv2
         import mediapipe as mp
-    except ImportError:
-        raise OSError(INSTALL_HINT)
+    except ImportError as error:
+        raise OSError(describe_import_error(error))
 
     model = ensure_model(model_path)
 

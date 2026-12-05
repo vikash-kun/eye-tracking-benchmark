@@ -46,7 +46,7 @@ python -m src <command>
 | `study [FOLDER]` | Write one study result file (`study_result.json`) with the verdict for every device (`--out-dir`, plus the validate limits) |
 | `convert LOG CSV` | Turn a JSON gaze log into a CSV recording |
 | `record CSV` | Record a session with the mouse pointer as stand-in gaze (`--duration-ms`, `--settle-ms`, `--rate-hz`) |
-
+| `webcam-check` | Check that the webcam can track the face and irises (`--seconds`, `--camera`, `--no-preview`, `--model`) |
 `run`, `summarize`, `report`, `plots`, `validate`, `study` and `record` also accept the screen setup used to convert pixels to degrees: `--screen-width-px`, `--screen-width-cm` and `--viewing-distance-cm`. For example:
 
 ```
@@ -158,6 +158,21 @@ Options: `--duration-ms` (time per target, default 2500), `--settle-ms` (time sk
 Pixel positions are measured in the units tkinter uses. If Windows display scaling is above 100%, find the screen width in those units with `python -c "import tkinter; print(tkinter.Tk().winfo_screenwidth())"` and pass it as `--screen-width-px`.
 
 The mouse is a stand-in for a real tracker, so the results show how steady your hand is, not how good a tracker is.
+
+## Webcam (experimental)
+
+The first step towards benchmarking a real webcam is to check that the face and irises can be tracked. This needs two extra packages and a camera:
+
+```
+python -m pip install -r requirements-webcam.txt
+python -m src webcam-check
+```
+
+The first run downloads a small face landmark model from Google (a few megabytes) into `models/`. A window shows the camera with a green dot on each iris. It closes after 5 seconds, or when you press `q`. The command then prints how many frames were read, in how many of them a face was found, and the average eye features.
+
+It exits with 0 if a face was found at least once and with 1 otherwise. `--no-preview` hides the window, `--seconds` sets the duration, `--camera` picks another camera and `--model` uses a model file you already have.
+
+This only checks that tracking works. Turning the eye features into screen positions needs a calibration step, which is not built yet.
 
 ## Metrics
 

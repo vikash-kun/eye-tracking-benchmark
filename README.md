@@ -47,6 +47,7 @@ python -m src <command>
 | `convert LOG CSV` | Turn a JSON gaze log into a CSV recording |
 | `record CSV` | Record a session with the mouse pointer as stand-in gaze (`--duration-ms`, `--settle-ms`, `--rate-hz`) |
 | `webcam-check` | Check that the webcam can track the face and irises (`--seconds`, `--camera`, `--no-preview`, `--model`) |
+| `calibrate` | Calibrate the webcam by looking at 12 dots, and save the result to `data/calibration.json` (`--out`, `--camera`, `--duration-ms`, `--settle-ms`) |
 `run`, `summarize`, `report`, `plots`, `validate`, `study` and `record` also accept the screen setup used to convert pixels to degrees: `--screen-width-px`, `--screen-width-cm` and `--viewing-distance-cm`. For example:
 
 ```
@@ -172,7 +173,17 @@ The first run downloads a small face landmark model from Google (a few megabytes
 
 It exits with 0 if a face was found at least once and with 1 otherwise. `--no-preview` hides the window, `--seconds` sets the duration, `--camera` picks another camera and `--model` uses a model file you already have.
 
-This only checks that tracking works. Turning the eye features into screen positions needs a calibration step, which is not built yet.
+Next, calibrate the webcam so that the eye features can be turned into screen positions:
+
+```
+python -m src calibrate
+```
+
+A window shows 12 red dots, one after the other. Keep your head still, follow each dot with your eyes only, and click to start. The first 700 milliseconds of each dot are skipped while your eyes move. When it finishes, the command prints how good the calibration is and saves it to `data/calibration.json`. It prints two errors: the error at the dots it was trained on, and a more cautious estimate at points it was not trained on. None of the 12 dots is one of the benchmark targets, so benchmarking with the webcam afterwards measures how well the calibration works at new points.
+
+Options: `--out` (where to save the calibration), `--camera`, `--model`, `--duration-ms` (time per dot, default 2000) and `--settle-ms` (default 700). The screen options are used to show the errors in degrees.
+
+A calibration is only valid for the same person, camera position and head position. Do it again if you move.
 
 ## Metrics
 

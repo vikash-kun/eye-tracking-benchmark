@@ -14,6 +14,7 @@ Commands:
     convert    turn a JSON gaze log into a CSV recording
     record     record a session with the mouse pointer as stand-in gaze
     webcam-check  check that the webcam can track the face and irises
+    calibrate  calibrate the webcam by looking at dots on the screen
 """
 
 import argparse
@@ -171,6 +172,22 @@ def webcam_check_command(args):
     return 0 if stats["detected"] > 0 else 1
 
 
+def calibrate_command(args):
+    from src.calibrate import calibrate_session, format_calibration
+
+    result, path = calibrate_session(
+        args.out,
+        camera_index=args.camera,
+        model_path=args.model,
+        duration_ms=args.duration_ms,
+        settle_ms=args.settle_ms
+    )
+
+    print(format_calibration(result, make_setup(args)))
+    print()
+    print(f"Calibration saved to {path}")
+
+
 def build_parser():
     """Build the argument parser with all commands."""
 
@@ -320,6 +337,27 @@ def build_parser():
              "(default: %(default)s)"
     )
     webcam_check.set_defaults(handler=webcam_check_command)
+
+    calibrate = commands.add_parser(
+        "calibrate", parents=[screen],
+        help="calibrate the webcam by looking at dots on the screen"
+    )
+    calibrate.add_argument("--out", default=str(DATA_DIR / "calibration.json"),
+                           help="where to save the calibration "
+                                "(default: data/calibration.json)")
+    calibrate.add_argument("--camera", type=int, default=0,
+                           help="camera number (default: %(default)s)")
+    calibrate.add_argument(
+        "--model",
+        default=str(PROJECT_ROOT / "models" / "face_landmarker.task"),
+        help="face landmark model file (default: %(default)s)"
+    )
+    calibrate.add_argument("--duration-ms", type=int, default=2000,
+                           help="time each dot is shown (default: %(default)s)")
+    calibrate.add_argument("--settle-ms", type=int, default=700,
+                           help="time skipped at the start of each dot "
+                                "(default: %(default)s)")
+    calibrate.set_defaults(handler=calibrate_command)
     
     return parser
 

@@ -15,6 +15,7 @@ Commands:
     record     record a session with the mouse pointer as stand-in gaze
     webcam-check  check that the webcam can track the face and irises
     calibrate  calibrate the webcam by looking at dots on the screen
+    webcam-record  record the benchmark targets through the webcam
 """
 
 import argparse
@@ -188,6 +189,27 @@ def calibrate_command(args):
     print(f"Calibration saved to {path}")
 
 
+def webcam_record_command(args):
+    from src.loader import summarize_csv
+    from src.run_benchmark import format_result
+    from src.webcam_record import record_webcam_session
+
+    path = record_webcam_session(
+        args.csv,
+        calibration_path=args.calibration,
+        camera_index=args.camera,
+        model_path=args.model,
+        duration_ms=args.duration_ms,
+        settle_ms=args.settle_ms,
+        rate_hz=args.rate_hz
+    )
+
+    print(f"Wrote {path}")
+
+    for result in summarize_csv(path, make_setup(args)):
+        print(format_result(result))
+
+
 def build_parser():
     """Build the argument parser with all commands."""
 
@@ -358,6 +380,32 @@ def build_parser():
                            help="time skipped at the start of each dot "
                                 "(default: %(default)s)")
     calibrate.set_defaults(handler=calibrate_command)
+
+    webcam_record = commands.add_parser(
+        "webcam-record", parents=[screen],
+        help="record the benchmark targets through the webcam"
+    )
+    webcam_record.add_argument("csv", help="where to save the recording")
+    webcam_record.add_argument(
+        "--calibration", default=str(DATA_DIR / "calibration.json"),
+        help="the calibration to use (default: data/calibration.json)"
+    )
+    webcam_record.add_argument("--camera", type=int, default=0,
+                               help="camera number (default: %(default)s)")
+    webcam_record.add_argument(
+        "--model",
+        default=str(PROJECT_ROOT / "models" / "face_landmarker.task"),
+        help="face landmark model file (default: %(default)s)"
+    )
+    webcam_record.add_argument("--duration-ms", type=int, default=2500,
+                               help="time each target is shown "
+                                    "(default: %(default)s)")
+    webcam_record.add_argument("--settle-ms", type=int, default=700,
+                               help="time skipped at the start of each target "
+                                    "(default: %(default)s)")
+    webcam_record.add_argument("--rate-hz", type=int, default=30,
+                               help="samples per second (default: %(default)s)")
+    webcam_record.set_defaults(handler=webcam_record_command)
     
     return parser
 

@@ -48,6 +48,7 @@ python -m src <command>
 | `record CSV` | Record a session with the mouse pointer as stand-in gaze (`--duration-ms`, `--settle-ms`, `--rate-hz`) |
 | `webcam-check` | Check that the webcam can track the face and irises (`--seconds`, `--camera`, `--no-preview`, `--model`) |
 | `calibrate` | Calibrate the webcam by looking at 12 dots, and save the result to `data/calibration.json` (`--out`, `--camera`, `--duration-ms`, `--settle-ms`) |
+| `webcam-record CSV` | Record the 5 benchmark targets through the webcam, using the calibration (`--calibration`, `--camera`, `--duration-ms`, `--settle-ms`, `--rate-hz`) |
 `run`, `summarize`, `report`, `plots`, `validate`, `study` and `record` also accept the screen setup used to convert pixels to degrees: `--screen-width-px`, `--screen-width-cm` and `--viewing-distance-cm`. For example:
 
 ```
@@ -184,6 +185,24 @@ A window shows 12 red dots, one after the other. Keep your head still, follow ea
 Options: `--out` (where to save the calibration), `--camera`, `--model`, `--duration-ms` (time per dot, default 2000) and `--settle-ms` (default 700). The screen options are used to show the errors in degrees.
 
 A calibration is only valid for the same person, camera position and head position. Do it again if you move.
+
+Then record the benchmark with the webcam:
+
+```
+python -m src webcam-record data/my_webcam.csv
+```
+
+Click to start, then look at each red dot until the next one appears, keeping your head still as in the calibration. For every camera frame, the calibration turns the eye features into a screen position, and the positions are saved as a recording that is summarized right away. Frames where no face was found count as lost data, and the first 700 milliseconds of each target are skipped. Options: `--calibration`, `--camera`, `--model`, `--duration-ms` (default 2500), `--settle-ms` and `--rate-hz`.
+
+The recording works like any other one, so you can compare your webcam with the simulated devices. Put the files into one folder, for example `data/compare` with your recording and the files from `examples/`, and run the other commands on that folder:
+
+```
+python -m src report data/compare
+python -m src validate data/compare
+python -m src plots data/compare
+```
+
+The device name in the results is the file name, so name your recording after your webcam. The result only describes this person, camera and head position, as set up in the calibration.
 
 ## Metrics
 
